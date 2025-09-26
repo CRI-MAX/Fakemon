@@ -1,0 +1,14 @@
+# replicate.yaml
+
+name: fakemon
+description: Generatore di creature ibride in stile Pixar, basato su prompt testuali.
+input:
+  prompt:
+    type: string
+    description: Descrizione testuale della creatura da generare
+    default: "A fantasy creature that mixes a penguin and a tiger"
+output:
+  type: image
+
+# Specifica il comando da eseguire (esempio con diffusers)
+predict: predict.py
