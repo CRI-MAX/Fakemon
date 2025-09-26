@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <title>Generatore di Ibridi</title>
+  <style>
+    body { font-family: sans-serif; padding: 2em; background: #f0f0f0; }
+    button { padding: 1em; margin: 0.5em; font-size: 1em; cursor: pointer; }
+    #result, #pixarPrompt, #gallery {
+      margin-top: 2em;
+      background: #fff;
+      padding: 1em;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    #galleryImages img {
+      width: 200px;
+      border-radius: 8px;
+      object-fit: cover;
+      box-shadow: 0 0 5px rgba(0,0,0,0.2);
+    }
+  </style>
+</head>
+<body>
+  <h1>🐾 Generatore di Ibridi</h1>
+  <button onclick="generateHybrid()">Genera un nuovo ibrido</button>
+  <button onclick="generatePixarPrompt()">Genera immagine stile Pixar</button>
+  <button onclick="copyToCopilot()">Apri in Copilot Vision</button>
+  <button onclick="generateImage()">Genera immagine automatica</button>
+
+  <div id="result"></div>
+  <div id="pixarPrompt"></div>
+  <div id="gallery">
+    <h3>🖼️ Galleria locale</h3>
+    <div id="galleryImages" style="display: flex; flex-wrap: wrap; gap: 10px;"></div>
+  </div>
+
+  <script>
+    let currentHybrid = null;
+    let currentPixarPrompt = '';
+
+    async function generateHybrid() {
+      try {
+        const res = await fetch('/api/hybrid');
+        const data = await res.json();
+        currentHybrid = data;
+
+        document.getElementById('result').innerHTML = `
+          <h2>✨ ${data.hybridName}</h2>
+          <p><strong>Base:</strong> ${data.base}</p>
+          <p><strong>Mix:</strong> ${data.mix}</p>
+          <p><strong>Descrizione:</strong> ${data.description}</p>
+          <p><strong>Prompt immagine:</strong><br><em>${data.prompt}</em></p>
+        `;
+        document.getElementById('pixarPrompt').innerHTML = '';
+      } catch (err) {
+        alert("❌ Errore nella generazione dell'ibrido.");
+        console.error(err);
+      }
+    }
+
+    async function generatePixarPrompt() {
+      if (!currentHybrid) return alert("⚠️ Genera prima un ibrido!");
+
+      try {
+        const res = await fetch('/api/pixar-prompt', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(currentHybrid)
+        });
+
+        const data = await res.json();
+        currentPixarPrompt = data.pixarPrompt;
+
+        document.getElementById('pixarPrompt').innerHTML = `
+          <h3>🎬 Prompt stile Pixar</h3>
+          <p><em>${currentPixarPrompt}</em></p>
+          <p><strong>Usa questo prompt con Copilot Vision o clicca su "Genera immagine automatica"</strong></p>
+        `;
+      } catch (err) {
+        alert("❌ Errore nella generazione del prompt Pixar.");
+        console.error(err);
+      }
+    }
+
+    function copyToCopilot() {
+      if (!currentPixarPrompt) return alert("⚠️ Genera prima il prompt Pixar!");
+      navigator.clipboard.writeText(currentPixarPrompt)
+        .then(() => alert("✅ Prompt copiato! Ora apri Copilot Vision e incollalo per generare l'immagine."))
+        .catch(() => alert("❌ Impossibile copiare il prompt."));
+    }
+
+    async function generateImage() {
+      if (!currentPixarPrompt) return alert("⚠️ Genera prima il prompt Pixar!");
+
+      try {
+        const res = await fetch('/api/generate-image', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ prompt: currentPixarPrompt })
+        });
+
+        const data = await res.json();
+        if (data.imageUrl && typeof data.imageUrl === 'string') {
+          addImageToGallery(data.imageUrl);
+        } else {
+          alert("❌ Errore nella generazione dell'immagine.");
+        }
+      } catch (err) {
+        alert("❌ Errore nella richiesta all'API.");
+        console.error(err);
+      }
+    }
+
+    function addImageToGallery(imageUrl) {
+      const img = document.createElement('img');
+      img.src = imageUrl;
+      img.alt = 'Creatura ibrida';
+      document.getElementById('galleryImages').appendChild(img);
+    }
+  </script>
+</body>
+</html>

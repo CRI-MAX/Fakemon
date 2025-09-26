@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <title>Fakemons Lab's - Splash</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: transparent;
+      overflow: hidden;
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    img {
+      width: 200px;
+      animation: glow 2s infinite alternate;
+    }
+
+    @keyframes glow {
+      from { filter: drop-shadow(0 0 5px #00f); }
+      to   { filter: drop-shadow(0 0 20px #0ff); }
+    }
+
+    audio {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <img src="logo.png" alt="Logo Fakemons Lab's" />
+  <audio autoplay>
+    <source src="startup.mp3" type="audio/mpeg">
+    Il tuo browser non supporta l'audio.
+  </audio>
+
+  <script>
+    // ⏳ Chiudi splash dopo 3 secondi (opzionale, se usi preload)
+    setTimeout(() => {
+      window.close(); // funziona solo se aperto come finestra Electron
+    }, 3000);
+  </script>
+</body>
+</html>

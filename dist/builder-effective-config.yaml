@@ -1,0 +1,23 @@
+directories:
+  output: dist
+  buildResources: assets
+appId: com.massimo.fakemonslabs
+productName: Generatore di Ibridi
+files:
+  - filter:
+      - main.js
+      - server.js
+      - public/**/*
+      - data/**/*
+      - assets/**/*
+asar: true
+win:
+  target: nsis
+  icon: assets/icon.ico
+nsis:
+  oneClick: false
+  perMachine: true
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  shortcutName: Fakemons Lab
+electronVersion: 29.4.6
